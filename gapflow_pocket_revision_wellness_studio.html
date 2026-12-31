@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GapFlow — Pocket Revision &amp; Wellness Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --bg-elev: #fbf7ef;
+      --bg-soft: #ede5d6;
+      --text: #2c2825;
+      --text-muted: #665e55;
+      --border: #dfd5c3;
+      --accent: #3d6b59;
+      --accent-soft: #dce8e2;
+      --accent-text: #ffffff;
+      --warm: #b9733b;
+      --warm-soft: #f3e3d3;
+      --danger: #a84842;
+      --danger-soft: #f4dedb;
+      --shadow: 0 6px 24px rgba(44, 40, 37, 0.06);
+      --font-scale: 1;
+      --line-height: 1.6;
+      --amber-opacity: 0.06;
+    }
+
+    [data-theme="dark"] {
+      --bg: #181f1c;
+      --bg-elev: #202925;
+      --bg-soft: #293530;
+      --text: #e7e2d7;
+      --text-muted: #a6afa9;
+      --border: #33413b;
+      --accent: #74a992;
+      --accent-soft: #243830;
+      --accent-text: #121815;
+      --warm: #d49a62;
+      --warm-soft: #3a2e22;
+      --danger: #d97b73;
+      --danger-soft: #3a2523;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+      font-size: calc(15px * var(--font-scale));
+      line-height: var(--line-height);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    #amber-shield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: linear-gradient(180deg, rgba(255, 168, 76, 1) 0%, rgba(255, 146, 52, 1) 100%);
+      opacity: var(--amber-opacity);
+      mix-blend-mode: multiply;
+      transition: opacity 0.2s ease;
+    }
+
+    [data-theme="dark"] #amber-shield {
+      mix-blend-mode: screen;
+      background: linear-gradient(180deg, rgba(210, 120, 35, 0.5) 0%, rgba(190, 100, 25, 0.55) 100%);
+    }
+
+    .view-fade {
+      animation: fadeSlide 0.22s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-soft {
+      background: var(--bg-soft);
+      border: 1px solid transparent;
+      border-radius: 16px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-radius: 14px;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { opacity: 0.93; }
+
+    .btn-soft {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-soft:active { transform: scale(0.97); }
+    .btn-soft.active-choice {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-warm {
+      background: var(--warm-soft);
+      color: var(--warm);
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      transition: color 0.15s ease, background-color 0.15s ease;
+      border-radius: 14px;
+    }
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tab-chip {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .tab-chip.active {
+      background: var(--bg-elev);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    input, textarea, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Flashcard flip */
+    .flip-scene { perspective: 1000px; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 230px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
+      cursor: pointer;
+    }
+    .flip-card.flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      box-shadow: var(--shadow);
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* Breathing circle */
+    .breath-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      border: 3px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: transform 3.8s ease-in-out;
+    }
+    .breath-ring.expand { transform: scale(1.22); }
+    .breath-ring.contract { transform: scale(0.86); }
+
+    /* Pocket Closed Audio Overlay */
+    #pocket-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: #0d110f;
+      color: #c8cfc9;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 22px;
+    }
+    #pocket-overlay.open { display: flex; }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 700;
+      background: rgba(20, 18, 16, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 950;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (min-width: 768px) {
+      #toast { bottom: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="amber-shield" aria-hidden="true"></div>
+
+  <div class="min-h-screen flex flex-col max-w-4xl mx-auto px-4 sm:px-6 pb-28 md:pb-12">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 pt-4 pb-3" style="background: var(--bg);">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background: var(--accent); color: var(--accent-text);">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg font-bold leading-tight tracking-tight truncate">GapFlow</h1>
+            <p class="text-xs truncate" style="color: var(--text-muted);">Dev: Hitesh Vijay Wagh</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="hdr-eye-timer" class="btn-soft px-2.5 py-2 text-xs hidden sm:flex items-center gap-1" title="20-20-20 live eye-break countdown">
+            <span>👁️</span><span id="eye-countdown-label">20:00</span>
+          </button>
+          <button id="hdr-water-btn" class="btn-soft px-2.5 py-2 text-xs flex items-center gap-1.5" title="Tap to log 1 glass of water">
+            <span>💧</span><span id="hdr-water-count">0/8</span>
+          </button>
+          <button id="hdr-auth-btn" class="btn-soft px-2.5 py-2 text-xs flex items-center gap-1" title="Account &amp; Google Drive Sync">
+            <span id="hdr-sync-icon">💾</span><span id="hdr-user-label" class="hidden sm:inline">Offline</span>
+          </button>
+          <button id="hdr-evening-btn" class="btn-soft px-2.5 py-2 text-xs flex items-center gap-1" title="Toggle Evening Eye-Safe Mode">
+            <span id="hdr-theme-icon">🌙</span><span class="hidden sm:inline">Eye Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Inline Nav -->
+      <nav class="hidden md:flex items-center gap-1.5 mt-3 p-1 rounded-2xl" style="background: var(--bg-soft); border: 1px solid var(--border);">
+        <button class="nav-btn active flex-1 py-2 px-3 text-sm font-semibold" data-nav="home">Home</button>
+        <button class="nav-btn flex-1 py-2 px-3 text-sm font-semibold" data-nav="library">Library</button>
+        <button class="nav-btn flex-1 py-2 px-3 text-sm font-semibold" data-nav="practice">Practice</button>
+        <button class="nav-btn flex-1 py-2 px-3 text-sm font-semibold" data-nav="wellness">Wellness</button>
+        <button class="nav-btn flex-1 py-2 px-3 text-sm font-semibold" data-nav="settings">Settings</button>
+      </nav>
+    </header>
+
+    <!-- Live Eye Break Banner -->
+    <div id="eye-break-banner" class="hidden card p-3.5 mb-3 flex items-center justify-between gap-3" style="background: var(--warm-soft); border-color: var(--warm);">
+      <div class="text-xs sm:text-sm">
+        <strong style="color: var(--warm);">20-20-20 Eye Break!</strong> Look 20 feet away for 20 seconds and blink slowly.
+      </div>
+      <button id="eye-break-dismiss" class="btn-soft px-3 py-1.5 text-xs shrink-0">Done ✓</button>
+    </div>
+
+    <!-- Main Views -->
+    <main class="flex-1 space-y-5 mt-1">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view-fade space-y-4">
+        <div class="card p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide" style="color: var(--accent);">Between-Lecture Mode</p>
+              <h2 class="text-xl sm:text-2xl font-bold mt-0.5">Ready for a light gap reset?</h2>
+              <p class="text-sm mt-1" style="color: var(--text-muted);">Pick how you feel and your free minutes. We keep a 2-minute walk buffer before your next class.</p>
+            </div>
+            <div class="text-center px-3 py-2 rounded-2xl shrink-0" style="background: var(--warm-soft); color: var(--warm);">
+              <div class="text-xl font-bold leading-none" id="home-streak">0</div>
+              <div class="text-[10px] font-semibold uppercase mt-1">Streak</div>
+            </div>
+          </div>
+
+          <!-- Energy Picker -->
+          <div>
+            <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Current Energy</label>
+            <div class="grid grid-cols-3 gap-2 mt-2" id="energy-picker">
+              <button class="tab-chip active py-2.5 text-center" data-energy="high">⚡ Fresh</button>
+              <button class="tab-chip py-2.5 text-center" data-energy="steady">🙂 Steady</button>
+              <button class="tab-chip py-2.5 text-center" data-energy="tired">😴 Tired</button>
+            </div>
+          </div>
+
+          <!-- Gap Duration Slider -->
+          <div>
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold uppercase tracking-wide" style="color: var(--text-muted);">Free Gap Duration</label>
+              <span class="text-sm font-bold" style="color: var(--accent);"><span id="gap-mins-label">12</span> min <span class="font-normal text-xs" style="color: var(--text-muted);">(<span id="gap-study-label">10</span> min active)</span></span>
+            </div>
+            <input type="range" id="gap-mins-slider" min="5" max="30" step="1" value="12" class="mt-2 accent-emerald-700" style="padding:0; border:none; background:transparent;" />
+          </div>
+
+          <!-- Session Preview -->
+          <div class="card-soft p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm" id="session-plan-summary"></div>
+            <button id="start-session-btn" class="btn-primary px-5 py-2.5 text-sm w-full sm:w-auto">Start Gap Session</button>
+          </div>
+        </div>
+
+        <!-- Quick Actions Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button class="card p-4 text-left hover:opacity-95 transition" id="quick-audio-btn">
+            <div class="text-xl mb-1">🎧</div>
+            <div class="font-bold text-sm">Audio Pocket</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">Eyes-closed mode</div>
+          </button>
+          <button class="card p-4 text-left hover:opacity-95 transition" data-jump="wellness">
+            <div class="text-xl mb-1">🫁</div>
+            <div class="font-bold text-sm">1-Min Breathe</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">Stress reset</div>
+          </button>
+          <button class="card p-4 text-left hover:opacity-95 transition" data-jump="practice">
+            <div class="text-xl mb-1">🔁</div>
+            <div class="font-bold text-sm">Smart Queue</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);"><span id="due-count">0</span> due to review</div>
+          </button>
+          <button class="card p-4 text-left hover:opacity-95 transition" id="quick-add-note-btn">
+            <div class="text-xl mb-1">🎙️</div>
+            <div class="font-bold text-sm">Quick Note</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">Voice or summarize</div>
+          </button>
+        </div>
+
+        <!-- Tired Brain 1-Line Spotlight -->
+        <div class="card p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="pill">Tired-Brain 1-Line Recap</span>
+            <button id="shuffle-recap-btn" class="text-xs font-semibold" style="color: var(--accent);">Next card →</button>
+          </div>
+          <p class="text-xs font-semibold" style="color: var(--text-muted);" id="recap-subject"></p>
+          <p class="text-base font-medium leading-relaxed" id="recap-text"></p>
+          <div class="flex items-center gap-2 pt-1">
+            <button id="recap-speak-btn" class="btn-soft px-3 py-1.5 text-xs">🔊 Listen</button>
+            <button id="recap-open-note-btn" class="text-xs font-semibold px-2 py-1.5" style="color: var(--text-muted);">View in Library</button>
+          </div>
+        </div>
+
+        <!-- Compact Lecture Timetable / Gap Detector -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base">Today's Lecture Gaps</h3>
+              <p class="text-xs" id="next-lecture-hint" style="color: var(--text-muted);">Save your timings to auto-fill your free gap.</p>
+            </div>
+            <button id="toggle-timetable-btn" class="btn-soft px-3 py-1.5 text-xs">+ Add Slot</button>
+          </div>
+          <div id="timetable-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Posture & Eye Micro-Cue -->
+        <div class="card-soft px-4 py-3 flex items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm" style="color: var(--text-muted);">
+            <strong style="color: var(--text);">Posture cue:</strong> Lift the phone closer to eye level and blink slowly twice before starting.
+          </div>
+          <span class="text-lg shrink-0">👀</span>
+        </div>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="hidden view-fade space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1 p-1 rounded-2xl" style="background: var(--bg-soft);">
+            <button class="tab-chip active" data-libtab="notes">Notes</button>
+            <button class="tab-chip" data-libtab="videos">Videos</button>
+            <button class="tab-chip" data-libtab="pdfs">PDFs</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="lib-subject-filter" class="text-xs py-2 px-3 w-auto" style="min-width: 125px;">
+              <option value="all">All Subjects</option>
+            </select>
+            <button id="lib-add-btn" class="btn-primary px-4 py-2 text-xs">+ Add</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="lib-search-input" placeholder="Search topics, summaries, or subjects..." class="flex-1 text-sm py-2" style="min-width: 180px;" />
+          <button id="tired-view-toggle" class="btn-soft px-3 py-2 text-xs shrink-0">Mode: Full Summary</button>
+        </div>
+
+        <div id="lib-list" class="space-y-3"></div>
+      </section>
+
+      <!-- PRACTICE VIEW -->
+      <section id="view-practice" class="hidden view-fade space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1 p-1 rounded-2xl" style="background: var(--bg-soft);">
+            <button class="tab-chip active" data-practab="flashcards">Flashcards</button>
+            <button class="tab-chip" data-practab="mcqs">Quick MCQs</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="prac-subject-filter" class="text-xs py-2 px-2.5 w-auto" style="min-width: 120px;">
+              <option value="all">All Subjects</option>
+            </select>
+            <button id="prac-due-filter" class="btn-soft px-3 py-2 text-xs">Queue: All</button>
+            <button id="prac-add-btn" class="btn-primary px-4 py-2 text-xs">+ Add</button>
+          </div>
+        </div>
+
+        <!-- Flashcards Panel -->
+        <div id="panel-flashcards" class="space-y-4">
+          <div class="flex items-center justify-between text-xs px-1" style="color: var(--text-muted);">
+            <span id="fc-progress">Card 1 of 1</span>
+            <div class="flex items-center gap-2">
+              <button id="fc-shuffle-btn" class="font-semibold" style="color: var(--accent);">Shuffle</button>
+              <span id="fc-subject-pill" class="pill">Subject</span>
+            </div>
+          </div>
+
+          <div class="flip-scene">
+            <div class="flip-card" id="fc-card">
+              <div class="flip-face">
+                <span class="text-[11px] font-semibold uppercase tracking-wider mb-3" style="color: var(--text-muted);">Question · Tap to flip</span>
+                <p class="text-lg font-semibold leading-snug" id="fc-front"></p>
+              </div>
+              <div class="flip-face flip-back">
+                <span class="text-[11px] font-semibold uppercase tracking-wider mb-3" style="color: var(--accent);">Answer</span>
+                <p class="text-base font-medium leading-relaxed" id="fc-back"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button id="fc-again-btn" class="btn-soft py-3.5 text-sm" style="color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft);">↺ Review Again</button>
+            <button id="fc-gotit-btn" class="btn-primary py-3.5 text-sm">✓ Got It</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="fc-speak-btn" class="btn-soft px-3.5 py-2 text-xs">🔊 Read Card Aloud</button>
+            <button id="fc-pocket-btn" class="btn-soft px-3.5 py-2 text-xs">🎧 Open Pocket Audio Mode</button>
+          </div>
+          <p class="hidden sm:block text-[11px] text-center" style="color: var(--text-muted);">Tip: Press <kbd>Space</kbd> to flip, <kbd>←</kbd> to review again, or <kbd>→</kbd> when you got it.</p>
+        </div>
+
+        <!-- MCQs Panel -->
+        <div id="panel-mcqs" class="hidden space-y-4">
+          <div class="card p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="pill" id="mcq-subject">Subject</span>
+              <div class="flex items-center gap-3 text-xs font-semibold" style="color: var(--text-muted);">
+                <span>Score: <span id="mcq-score">0</span>/<span id="mcq-attempted">0</span></span>
+                <button id="mcq-reset-score" style="color: var(--accent);">Reset</button>
+              </div>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background: var(--bg-soft);">
+              <div id="mcq-progress-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+            </div>
+            <p class="text-base sm:text-lg font-semibold leading-snug" id="mcq-question"></p>
+            <div id="mcq-options" class="space-y-2.5"></div>
+            <div id="mcq-feedback" class="hidden card-soft p-3.5 text-sm"></div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button id="mcq-speak-btn" class="btn-soft px-3 py-2 text-xs">🔊 Read</button>
+              <button id="mcq-next-btn" class="btn-primary px-5 py-2 text-sm">Next Question →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WELLNESS VIEW -->
+      <section id="view-wellness" class="hidden view-fade space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Breathing Reset -->
+          <div class="card p-5 flex flex-col items-center text-center space-y-4">
+            <div>
+              <span class="pill">Stress Relief</span>
+              <h3 class="text-lg font-bold mt-2">1-Minute Box Breathing</h3>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">4s inhale · 4s hold · 4s exhale · 4s hold</p>
+            </div>
+            <div class="py-3 flex items-center justify-center" style="min-height: 190px;">
+              <div class="breath-ring" id="breath-ring">
+                <div class="text-sm font-bold" id="breath-phase">Ready</div>
+                <div class="text-2xl font-bold mt-0.5" id="breath-count">4</div>
+              </div>
+            </div>
+            <button id="breath-toggle-btn" class="btn-primary px-6 py-2.5 text-sm">Start Breathing</button>
+          </div>
+
+          <!-- Ambient Sound -->
+          <div class="card p-5 space-y-4 flex flex-col justify-between">
+            <div>
+              <span class="pill pill-warm">Concentration</span>
+              <h3 class="text-lg font-bold mt-2">Ambient Focus Audio</h3>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">Generated live in your browser—masks campus chatter with zero downloads.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button class="btn-soft py-3 text-sm" data-noise="rain">🌧️ Soft Rain</button>
+              <button class="btn-soft py-3 text-sm" data-noise="brown">🌿 Brown Noise</button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1" style="color: var(--text-muted);">
+                <span>Volume</span><span id="noise-vol-label">35%</span>
+              </div>
+              <input type="range" id="noise-vol" min="0" max="100" value="35" style="padding:0; border:none; background:transparent;" />
+            </div>
+
+            <button id="noise-stop-btn" class="btn-soft w-full py-2.5 text-sm">Stop Sound</button>
+          </div>
+        </div>
+
+        <!-- 60-Second Low-Key Corridor Stretches -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold">60-Second Low-Key Stretches</h3>
+              <p class="text-xs" style="color: var(--text-muted);">Quiet, subtle resets you can do on a bench between classes.</p>
+            </div>
+            <span class="pill" id="stretch-timer-pill">Idle</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="stretch-list"></div>
+        </div>
+
+        <!-- Hydration & Daily Energy Map -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold">Break Hydration Tracker</h3>
+              <button id="water-reset-btn" class="text-xs font-semibold" style="color: var(--text-muted);">Reset</button>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl font-bold" id="water-big-count">0 / 8 glasses</span>
+              <button id="water-add-btn" class="btn-primary px-4 py-2 text-sm">+1 Glass</button>
+            </div>
+            <div class="w-full h-3 rounded-full overflow-hidden" style="background: var(--bg-soft);">
+              <div id="water-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+            </div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <h3 class="font-bold">Daily Energy Map</h3>
+            <p class="text-xs" style="color: var(--text-muted);">Log how you feel now to spot your best focus window.</p>
+            <div class="grid grid-cols-3 gap-2">
+              <button class="btn-soft py-2 text-xs" data-logenergy="3">⚡ Fresh</button>
+              <button class="btn-soft py-2 text-xs" data-logenergy="2">🙂 Steady</button>
+              <button class="btn-soft py-2 text-xs" data-logenergy="1">😴 Tired</button>
+            </div>
+            <div id="energy-chart" class="pt-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="view-settings" class="hidden view-fade space-y-4">
+        <div class="card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="pill" id="settings-sync-pill">💾 Offline Local Cache</span>
+              <h3 class="text-lg font-bold mt-2">Account &amp; Google Drive Sync</h3>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);" id="settings-account-desc">Signed in locally. Summaries and saved data remain available offline.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="settings-auth-open-btn" class="btn-primary px-4 py-2 text-xs">Account &amp; Drive</button>
+              <button id="settings-sync-now-btn" class="btn-soft px-3.5 py-2 text-xs">↻ Sync Now</button>
+            </div>
+          </div>
+          <div class="text-xs flex flex-wrap items-center justify-between gap-2 pt-1" style="color: var(--text-muted);">
+            <span>Last Drive sync: <strong id="settings-last-sync">Not connected</strong></span>
+            <button id="settings-logout-btn" class="underline font-semibold" style="color: var(--danger);">Lock / Switch Account</button>
+          </div>
+        </div>
+        <div class="card p-5 space-y-5">
+          <div>
+            <h3 class="text-lg font-bold">Eye Comfort &amp; Blue-Light Shield</h3>
+            <p class="text-xs mt-0.5" style="color: var(--text-muted);">Reduces glare for reading comfort. Pair with 20-20-20 breaks and slower blinking.</p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-sm mb-1.5">
+              <span class="font-semibold">Amber Reading Filter</span>
+              <span class="font-bold" style="color: var(--warm);" id="amber-label">6%</span>
+            </div>
+            <input type="range" id="amber-slider" min="0" max="50" value="6" style="padding:0; border:none; background:transparent;" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-sm">Theme</div>
+              <div class="text-xs" style="color: var(--text-muted);">Warm Paper for daylight · Sage Dark for dim halls</div>
+            </div>
+            <div class="flex gap-2">
+              <button id="theme-paper-btn" class="btn-soft px-3.5 py-2 text-xs">Warm Paper</button>
+              <button id="theme-dark-btn" class="btn-soft px-3.5 py-2 text-xs">Sage Dark</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-sm">Text Size (Zero-Squint)</div>
+              <div class="text-xs" style="color: var(--text-muted);">Comfortable distance without zooming</div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn-soft px-3 py-1.5 text-xs" data-scale="0.95">Normal</button>
+              <button class="btn-soft px-3 py-1.5 text-xs" data-scale="1.05">Easy</button>
+              <button class="btn-soft px-3 py-1.5 text-xs" data-scale="1.15">Large</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-sm">Line Spacing</div>
+              <div class="text-xs" style="color: var(--text-muted);">Extra breathing room reduces eye fatigue</div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn-soft px-3 py-1.5 text-xs" data-lh="1.45">Compact</button>
+              <button class="btn-soft px-3 py-1.5 text-xs" data-lh="1.6">Comfort</button>
+              <button class="btn-soft px-3 py-1.5 text-xs" data-lh="1.85">Airy</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-sm">20-20-20 Eye-Break Nudges</div>
+              <div class="text-xs" style="color: var(--text-muted);">Live countdown banner &amp; soft chime every 20 minutes</div>
+            </div>
+            <button id="nudge-toggle-btn" class="btn-soft px-4 py-2 text-xs">On</button>
+          </div>
+        </div>
+
+        <div class="card p-5 space-y-3">
+          <h3 class="text-lg font-bold">Backup &amp; Local Data</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Everything saves locally in your browser. Export a JSON backup anytime.</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="export-btn" class="btn-soft px-4 py-2 text-xs">⬇ Export Backup</button>
+            <label class="btn-soft px-4 py-2 text-xs cursor-pointer inline-flex items-center">
+              ⬆ Import Backup
+              <input type="file" id="import-input" accept=".json" class="hidden" />
+            </label>
+            <button id="reset-demo-btn" class="btn-soft px-4 py-2 text-xs" style="color: var(--danger);">↺ Reset Sample Data</button>
+          </div>
+        </div>
+
+        <!-- Developer Credit Card -->
+        <div class="card p-5 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">About GapFlow</p>
+            <h3 class="text-base font-bold mt-1">Developed by Hitesh Vijay Wagh</h3>
+            <p class="text-xs mt-1" style="color: var(--text-muted);">Crafted for calm, eye-safe, boredom-free revision during short college lecture gaps.</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0" style="background: var(--accent-soft); color: var(--accent);">HVW</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Persistent Footer -->
+    <footer class="text-center text-xs mt-8 pb-2" style="color: var(--text-muted);">
+      GapFlow · Developed by <strong style="color: var(--text);">Hitesh Vijay Wagh</strong>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 px-2 pt-2 pb-3 border-t flex items-center justify-around" style="background: var(--bg-elev); border-color: var(--border);">
+    <button class="nav-btn active flex flex-col items-center px-3 py-1.5 text-[11px] font-semibold" data-nav="home"><span class="text-base">🏠</span>Home</button>
+    <button class="nav-btn flex flex-col items-center px-3 py-1.5 text-[11px] font-semibold" data-nav="library"><span class="text-base">📚</span>Library</button>
+    <button class="nav-btn flex flex-col items-center px-3 py-1.5 text-[11px] font-semibold" data-nav="practice"><span class="text-base">🎯</span>Practice</button>
+    <button class="nav-btn flex flex-col items-center px-3 py-1.5 text-[11px] font-semibold" data-nav="wellness"><span class="text-base">🌿</span>Wellness</button>
+    <button class="nav-btn flex flex-col items-center px-3 py-1.5 text-[11px] font-semibold" data-nav="settings"><span class="text-base">⚙️</span>Eye</button>
+  </nav>
+
+  <!-- Active Gap Session Runner Modal -->
+  <div id="session-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="pill" id="sess-step-label">Step 1/4</span>
+          <span class="text-xs font-semibold ml-2" style="color: var(--text-muted);" id="sess-timer">10:00 left</span>
+        </div>
+        <button id="sess-close-btn" class="btn-soft px-3 py-1 text-xs">End</button>
+      </div>
+      <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-soft);">
+        <div id="sess-progress-bar" class="h-full transition-all duration-300" style="width: 0%; background: var(--accent);"></div>
+      </div>
+      <div id="sess-body" class="py-2 space-y-3 min-h-[180px] flex flex-col justify-center"></div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="sess-speak-btn" class="btn-soft px-3.5 py-2 text-xs">🔊 Listen</button>
+        <button id="sess-next-btn" class="btn-primary px-5 py-2.5 text-sm">Next Step →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="add-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold" id="add-modal-title">Add Resource</h3>
+        <button id="add-modal-close" class="btn-soft px-3 py-1 text-xs">Close</button>
+      </div>
+      <div id="add-modal-form" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-box max-w-sm space-y-4 text-center">
+      <h3 class="text-base font-bold">Remove this item?</h3>
+      <p class="text-xs" style="color: var(--text-muted);" id="confirm-msg">This removes it from your local browser storage.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="confirm-cancel-btn" class="btn-soft py-2.5 text-sm">Cancel</button>
+        <button id="confirm-ok-btn" class="btn-primary py-2.5 text-sm" style="background: var(--danger); color: #fff;">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pocket Closed Audio Overlay -->
+  <div id="pocket-overlay">
+    <div class="flex items-center justify-between">
+      <span class="text-xs uppercase tracking-widest opacity-70">Pocket Audio Mode · Low Glare</span>
+      <button id="pocket-close-btn" class="px-3 py-1.5 rounded-full text-xs font-semibold" style="background: #232b27; color: #e2e8e3;">Exit</button>
+    </div>
+
+    <div class="text-center space-y-4 max-w-md mx-auto">
+      <p class="text-xs uppercase tracking-wider" style="color: #74a992;" id="pocket-kind">Flashcard</p>
+      <p class="text-xl sm:text-2xl font-semibold leading-snug" id="pocket-text">Press Play to listen with your eyes closed.</p>
+      <p class="text-xs opacity-60" id="pocket-sub">Hitesh Vijay Wagh · GapFlow</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3 max-w-md w-full mx-auto">
+      <button id="pocket-prev-btn" class="py-5 rounded-2xl text-lg font-bold" style="background: #1d2521;">⏮</button>
+      <button id="pocket-play-btn" class="py-5 rounded-2xl text-lg font-bold" style="background: #74a992; color: #101613;">▶ Play</button>
+      <button id="pocket-next-btn" class="py-5 rounded-2xl text-lg font-bold" style="background: #1d2521;">⏭</button>
+    </div>
+  </div>
+
+  <!-- Auth & Google Drive Modal -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-box space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Account &amp; Google Drive</h3>
+          <p class="text-[11px]" style="color: var(--text-muted);">Offline summaries stay saved locally on this device.</p>
+        </div>
+        <button id="auth-modal-close" class="btn-soft px-3 py-1 text-xs">Close</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl" style="background: var(--bg-soft);">
+        <button class="tab-chip active text-xs py-2" data-authtab="signin">Sign In</button>
+        <button class="tab-chip text-xs py-2" data-authtab="signup">Create Account</button>
+        <button class="tab-chip text-xs py-2" data-authtab="drive">Google Drive</button>
+      </div>
+
+      <!-- Sign In Panel -->
+      <div id="auth-panel-signin" class="space-y-3">
+        <p class="text-xs" style="color: var(--text-muted);">Local device lock using SHA-256 hashed passwords. Your offline notes stay isolated per account.</p>
+        <input id="auth-in-email" type="text" placeholder="Email or username" autocomplete="username" />
+        <input id="auth-in-pass" type="password" placeholder="Password" autocomplete="current-password" />
+        <button id="auth-signin-btn" class="btn-primary w-full py-2.5 text-sm">Sign In Locally</button>
+        <button id="auth-guest-btn" class="btn-soft w-full py-2 text-xs">Continue with Offline Summaries Only</button>
+      </div>
+
+      <!-- Create Account Panel -->
+      <div id="auth-panel-signup" class="hidden space-y-3">
+        <input id="auth-up-name" type="text" placeholder="Full Name (e.g. Hitesh Vijay Wagh)" />
+        <input id="auth-up-email" type="text" placeholder="Email or username" autocomplete="username" />
+        <input id="auth-up-pass" type="password" placeholder="Create password (min 6 chars)" autocomplete="new-password" />
+        <input id="auth-up-pass2" type="password" placeholder="Confirm password" autocomplete="new-password" />
+        <button id="auth-signup-btn" class="btn-primary w-full py-2.5 text-sm">Create Local Account</button>
+        <p class="text-[11px]" style="color: var(--text-muted);">Note: Local accounts protect access on this device via salted SHA-256 hashes. For cross-device cloud access, connect Google Drive.</p>
+      </div>
+
+      <!-- Google Drive Panel -->
+      <div id="auth-panel-drive" class="hidden space-y-3">
+        <div class="card-soft p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <strong>Status: <span id="drive-status-text">Not connected</span></strong>
+            <span class="pill" style="padding:2px 8px; font-size:0.7rem;">Offline OK</span>
+          </div>
+          <p style="color: var(--text-muted);">Stores <code>gapflow-data.json</code> privately in your own Google Drive (<code>drive.file</code> scope) while keeping local offline copies.</p>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold" style="color: var(--text-muted);">Google OAuth Client ID (for GitHub Pages / live domain)</label>
+          <input id="drive-client-id" type="text" placeholder="123456-abc.apps.googleusercontent.com" class="mt-1 text-xs" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="drive-save-cid-btn" class="btn-soft px-3 py-2 text-xs">Save Client ID</button>
+          <button id="drive-connect-btn" class="btn-primary px-4 py-2 text-xs flex-1">Sign in with Google</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="drive-push-btn" class="btn-soft py-2 text-xs">↑ Push to Drive</button>
+          <button id="drive-pull-btn" class="btn-soft py-2 text-xs">↓ Pull from Drive</button>
+        </div>
+        <div class="flex items-center justify-between text-xs pt-1">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input id="drive-autosync-chk" type="checkbox" style="width:auto;" />
+            <span>Auto-sync changes to Drive</span>
+          </label>
+          <button id="drive-disconnect-btn" class="underline" style="color: var(--danger);">Disconnect</button>
+        </div>
+        <details class="text-[11px] card-soft p-2.5" style="color: var(--text-muted);">
+          <summary class="font-semibold cursor-pointer" style="color: var(--text);">3-step setup for GitHub Pages</summary>
+          <ol class="list-decimal pl-4 mt-1.5 space-y-1">
+            <li>Go to Google Cloud Console, create a project, and enable <strong>Google Drive API</strong>.</li>
+            <li>Create <strong>OAuth 2.0 Client ID → Web application</strong> and add your GitHub Pages URL under Authorized JavaScript origins.</li>
+            <li>Paste the Client ID above, click <strong>Save Client ID</strong>, then <strong>Sign in with Google</strong>.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+    const AUTH_USERS_KEY = 'gapflow_auth_users_v1';
+    const AUTH_ACTIVE_KEY = 'gapflow_auth_active_v1';
+    const DRIVE_CFG_KEY = 'gapflow_drive_cfg_v1';
+    const DRIVE_FILE_NAME = 'gapflow-data.json';
+
+    let currentUser = null; // { id, name, email } or null (guest offline)
+    let driveToken = null;
+    let driveFileId = null;
+    let driveAutoSyncTimer = null;
+    let STORAGE_KEY = 'gapflow_hitesh_v2';
+
+    const DEFAULT_STATE = {
+      theme: 'paper',
+      amber: 6,
+      scale: 1,
+      lineHeight: 1.6,
+      nudge: true,
+      streak: 1,
+      lastStreakDate: new Date().toISOString().slice(0, 10),
+      water: 2,
+      waterDate: new Date().toISOString().slice(0, 10),
+      timetable: [
+        { id: 't1', subject: 'Data Structures', start: '09:30', end: '10:30' },
+        { id: 't2', subject: 'Thermodynamics', start: '10:50', end: '11:50' }
+      ],
+      energyLogs: [
+        { slot: 'Morning', val: 3 },
+        { slot: 'Midday', val: 2 },
+        { slot: 'Afternoon', val: 1 },
+        { slot: 'Evening', val: 2 }
+      ],
+      notes: [
+        {
+          id: 'n1',
+          subject: 'Data Structures',
+          title: 'Binary Search Essentials',
+          summary: '• Works only on sorted arrays.\n• Halves the search space each step.\n• Time complexity: O(log n), Space: O(1) iterative.',
+          oneLiner: 'Sorted list? Check middle, throw away the half that cannot hold the target.',
+          raw: 'Binary search requires sorted data. Compare the target with the middle element, then discard the irrelevant half until found. Runs in O(log n) time.'
+        },
+        {
+          id: 'n2',
+          subject: 'Thermodynamics',
+          title: 'First Law of Thermodynamics',
+          summary: '• Energy cannot be created or destroyed, only transformed.\n• ΔU = Q − W (internal energy = heat added minus work done).\n• In an isolated system, total energy remains constant.',
+          oneLiner: 'Energy only changes form: ΔU = Q minus W.',
+          raw: 'The first law states energy conservation. Internal energy change equals heat supplied to the system minus work performed by the system.'
+        },
+        {
+          id: 'n3',
+          subject: 'Economics',
+          title: 'Opportunity Cost',
+          summary: '• Value of the next best alternative given up.\n• Applies to time, money, and study priorities.\n• Key idea behind rational decision-making.',
+          oneLiner: 'The real cost of any choice is the best option you skipped.',
+          raw: 'Opportunity cost measures the benefit you miss out on when choosing one alternative over another.'
+        }
+      ],
+      videos: [
+        {
+          id: 'v1',
+          subject: 'Data Structures',
+          title: 'Recursion Visualized in 10 Minutes',
+          url: 'https://www.youtube.com/watch?v=ngCos392W4w',
+          timestamp: '04:15',
+          note: 'Best explanation of the call stack shrinking back down.'
+        },
+        {
+          id: 'v2',
+          subject: 'Thermodynamics',
+          title: 'Entropy Explained Simply',
+          url: 'https://www.youtube.com/watch?v=YM-uykVfq_E',
+          timestamp: '06:40',
+          note: 'Quick analogy before the lecture quiz.'
+        }
+      ],
+      pdfs: [
+        {
+          id: 'p1',
+          subject: 'Data Structures',
+          title: 'Unit 2 — Sorting Cheat Sheet.pdf',
+          url: '',
+          pages: '4 pages',
+          summary: 'Quick-ref: Merge Sort is stable O(n log n); Quick Sort is fast in-place; Insertion Sort wins on nearly sorted lists.'
+        },
+        {
+          id: 'p2',
+          subject: 'Thermodynamics',
+          title: 'Steam Tables & Formula Sheet.pdf',
+          url: '',
+          pages: '2 pages',
+          summary: 'Remember to convert Celsius to Kelvin (+273.15) before plugging into gas equations.'
+        }
+      ],
+      flashcards: [
+        { id: 'f1', subject: 'Data Structures', front: 'What is the time complexity of Binary Search?', back: 'O(log n) because it cuts the remaining range in half each step.', due: true },
+        { id: 'f2', subject: 'Thermodynamics', front: 'Write the First Law equation.', back: 'ΔU = Q − W (heat added minus work done by the system).', due: true },
+        { id: 'f3', subject: 'Economics', front: 'Define Opportunity Cost in one sentence.', back: 'The value of the next best alternative you give up when making a choice.', due: false },
+        { id: 'f4', subject: 'Data Structures', front: 'Which data structure follows LIFO order?', back: 'A Stack (Last In, First Out) — like a pile of notebooks.', due: true }
+      ],
+      mcqs: [
+        {
+          id: 'q1',
+          subject: 'Data Structures',
+          question: 'Which precondition is mandatory for Binary Search?',
+          options: ['Elements must be unique', 'Array must be sorted', 'Size must be a power of 2', 'Linked list storage'],
+          answer: 1,
+          explanation: 'Binary search relies on ordering to safely discard half the elements each step.',
+          due: false
+        },
+        {
+          id: 'q2',
+          subject: 'Thermodynamics',
+          question: 'If a system absorbs 500 J of heat and does 200 J of work, ΔU is:',
+          options: ['700 J', '300 J', '−300 J', '2.5 J'],
+          answer: 1,
+          explanation: 'ΔU = Q − W = 500 − 200 = 300 J.',
+          due: true
+        },
+        {
+          id: 'q3',
+          subject: 'Economics',
+          question: 'Choosing to revise instead of attending a movie mainly illustrates:',
+          options: ['Inflation', 'Opportunity Cost', 'Fixed Cost', 'Market Failure'],
+          answer: 1,
+          explanation: 'The enjoyment of the movie is the next best alternative sacrificed.',
+          due: false
+        }
+      ]
+    };
+
+    const STRETCHES = [
+      { id: 's1', name: 'Gentle Neck Drop', secs: 15, desc: 'Drop chin slightly toward chest, relax jaw, breathe slowly.' },
+      { id: 's2', name: 'Shoulder Roll Back', secs: 15, desc: 'Lift shoulders slightly and circle them back 5 slow times.' },
+      { id: 's3', name: 'Warm Eye Palming', secs: 20, desc: 'Rub palms warm and cup gently over closed eyes—no pressure.' },
+      { id: 's4', name: 'Wrist Shake Out', secs: 10, desc: 'Drop hands beside the bench and shake out typing tension.' }
+    ];
+
+    let state = loadState();
+    let currentNav = 'home';
+    let currentEnergy = 'high';
+    let currentLibTab = 'notes';
+    let currentPracTab = 'flashcards';
+    let tiredMode = false;
+    let onlyDue = false;
+    let fcIndex = 0;
+    let mcqIndex = 0;
+    let mcqScore = 0;
+    let mcqAttempted = 0;
+    let recapIdx = 0;
+    let pendingDelete = null;
+
+    // 20-20-20 background eye timer
+    let eyeSecsLeft = 20 * 60;
+    let eyeInterval = null;
+
+    // Session runner
+    let sessSteps = [];
+    let sessIdx = 0;
+    let sessTimerId = null;
+    let sessSecondsLeft = 0;
+
+    // Breathing
+    let breathTimer = null;
+    let breathRunning = false;
+
+    // Ambient Audio
+    let audioCtx = null;
+    let noiseNode = null;
+    let gainNode = null;
+
+    // Stretch timer
+    let stretchTimer = null;
+
+    // Pocket Audio Mode
+    let pocketItems = [];
+    let pocketIdx = 0;
+    let pocketPlaying = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gapflow_hitesh_v1');
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      scheduleDriveAutoSync();
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function confirmRemove(label, fn) {
+      pendingDelete = fn;
+      document.getElementById('confirm-msg').textContent = `Remove "${label}" from local storage?`;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function speakText(text, onEnd) {
+      if (!('speechSynthesis' in window)) {
+        toast('Read-aloud is not supported on this browser.');
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.96;
+      u.pitch = 1;
+      if (onEnd) u.onend = onEnd;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function playChime() {
+      try {
+        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx = ctx;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 528;
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.06);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.65);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.7);
+      } catch (e) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function timestampToSeconds(ts) {
+      if (!ts) return 0;
+      const parts = ts.trim().split(':').map(Number);
+      if (parts.some(isNaN)) return 0;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      return parts[0] || 0;
+    }
+
+    function buildVideoUrl(url, ts) {
+      if (!url) return '';
+      const secs = timestampToSeconds(ts);
+      if (!secs) return url;
+      if (url.includes('youtube.com/watch') || url.includes('youtu.be/')) {
+        if (url.includes('t=')) return url;
+        return url + (url.includes('?') ? '&' : '?') + `t=${secs}s`;
+      }
+      return url;
+    }
+
+    function startEyeTimer() {
+      clearInterval(eyeInterval);
+      if (!state.nudge) {
+        document.getElementById('eye-countdown-label').textContent = 'Off';
+        return;
+      }
+      eyeInterval = setInterval(() => {
+        eyeSecsLeft--;
+        if (eyeSecsLeft <= 0) {
+          eyeSecsLeft = 20 * 60;
+          playChime();
+          document.getElementById('eye-break-banner').classList.remove('hidden');
+        }
+        const m = Math.floor(eyeSecsLeft / 60);
+        const s = eyeSecsLeft % 60;
+        document.getElementById('eye-countdown-label').textContent = `${m}:${String(s).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function applyAppearance() {
+      document.documentElement.setAttribute('data-theme', state.theme === 'dark' ? 'dark' : 'paper');
+      document.documentElement.style.setProperty('--amber-opacity', (state.amber / 100).toFixed(2));
+      document.documentElement.style.setProperty('--font-scale', String(state.scale || 1));
+      document.documentElement.style.setProperty('--line-height', String(state.lineHeight || 1.6));
+      document.getElementById('hdr-theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('amber-slider').value = state.amber;
+      document.getElementById('amber-label').textContent = state.amber + '%';
+      document.getElementById('nudge-toggle-btn').textContent = state.nudge ? 'On' : 'Off';
+
+      document.getElementById('theme-paper-btn').classList.toggle('active-choice', state.theme !== 'dark');
+      document.getElementById('theme-dark-btn').classList.toggle('active-choice', state.theme === 'dark');
+      document.querySelectorAll('[data-scale]').forEach(b => {
+        b.classList.toggle('active-choice', Math.abs(Number(b.dataset.scale) - (state.scale || 1)) < 0.01);
+      });
+      document.querySelectorAll('[data-lh]').forEach(b => {
+        b.classList.toggle('active-choice', Math.abs(Number(b.dataset.lh) - (state.lineHeight || 1.6)) < 0.02);
+      });
+    }
+
+    function bumpStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastStreakDate !== today) {
+        state.streak = (state.streak || 0) + 1;
+        state.lastStreakDate = today;
+        saveState();
+      }
+      document.getElementById('home-streak').textContent = state.streak;
+    }
+
+    function updateWaterUI() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.waterDate !== today) { state.water = 0; state.waterDate = today; saveState(); }
+      document.getElementById('hdr-water-count').textContent = `${state.water}/8`;
+      document.getElementById('water-big-count').textContent = `${state.water} / 8 glasses`;
+      document.getElementById('water-bar').style.width = Math.min(100, (state.water / 8) * 100) + '%';
+    }
+
+    function switchNav(name) {
+      currentNav = name;
+      ['home', 'library', 'practice', 'wellness', 'settings'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        el.classList.toggle('hidden', v !== name);
+      });
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === name);
+      });
+      if (name === 'library') renderLibrary();
+      if (name === 'practice') renderPractice();
+      if (name === 'wellness') { renderStretches(); renderEnergyChart(); }
+      if (name === 'home') renderHome();
+    }
+
+    function allSubjects() {
+      const set = new Set();
+      [...state.notes, ...state.videos, ...state.pdfs, ...state.flashcards, ...state.mcqs].forEach(x => {
+        if (x.subject) set.add(x.subject);
+      });
+      return Array.from(set).sort();
+    }
+
+    // ---------- HOME & TIMETABLE ----------
+    function renderTimetable() {
+      const wrap = document.getElementById('timetable-list');
+      const slots = (state.timetable || []).slice().sort((a, b) => a.start.localeCompare(b.start));
+      if (!slots.length) {
+        wrap.innerHTML = `<p class="text-xs" style="color: var(--text-muted);">No lecture slots saved yet.</p>`;
+        return;
+      }
+
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      let nextGap = null;
+
+      wrap.innerHTML = slots.map(sl => {
+        const [sh, sm] = sl.start.split(':').map(Number);
+        const startMins = sh * 60 + sm;
+        const diff = startMins - nowMins;
+        if (diff >= 5 && diff <= 60 && (!nextGap || diff < nextGap.diff)) {
+          nextGap = { subject: sl.subject, diff };
+        }
+        return `
+          <div class="card-soft px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="min-w-0">
+              <strong class="truncate">${escapeHtml(sl.subject)}</strong>
+              <span class="ml-2" style="color: var(--text-muted);">${escapeHtml(sl.start)}–${escapeHtml(sl.end)}</span>
+            </div>
+            <button class="text-xs px-2 py-1" style="color: var(--text-muted);" data-delslot="${sl.id}">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      const hint = document.getElementById('next-lecture-hint');
+      if (nextGap) {
+        hint.innerHTML = `Next: <strong>${escapeHtml(nextGap.subject)}</strong> in ${nextGap.diff} min — <button id="apply-gap-btn" class="underline font-semibold" style="color: var(--accent);">use this gap</button>`;
+        document.getElementById('apply-gap-btn').onclick = () => {
+          document.getElementById('gap-mins-slider').value = Math.min(30, Math.max(5, nextGap.diff));
+          renderHome();
+          toast(`Gap set to ${nextGap.diff} min`);
+        };
+      } else {
+        hint.textContent = 'Save your timings to auto-fill your free gap.';
+      }
+
+      wrap.querySelectorAll('[data-delslot]').forEach(btn => {
+        btn.onclick = () => {
+          state.timetable = state.timetable.filter(x => x.id !== btn.dataset.delslot);
+          saveState(); renderTimetable();
+        };
+      });
+    }
+
+    function renderHome() {
+      document.getElementById('home-streak').textContent = state.streak;
+      const dueTotal = state.flashcards.filter(f => f.due).length + state.mcqs.filter(q => q.due).length;
+      document.getElementById('due-count').textContent = dueTotal;
+
+      const mins = Number(document.getElementById('gap-mins-slider').value);
+      const active = Math.max(3, mins - 2);
+      document.getElementById('gap-mins-label').textContent = mins;
+      document.getElementById('gap-study-label').textContent = active;
+
+      const planEl = document.getElementById('session-plan-summary');
+      if (currentEnergy === 'tired') {
+        planEl.innerHTML = '<strong>Plan:</strong> 1m breathe · 2 audio recaps · 1 easy flashcard';
+      } else if (currentEnergy === 'steady') {
+        planEl.innerHTML = '<strong>Plan:</strong> 1m breathe · 2 flashcards · 1 MCQ · 1 note recap';
+      } else {
+        planEl.innerHTML = '<strong>Plan:</strong> 2 flashcards · 2 quick MCQs · 1 note recap';
+      }
+
+      if (state.notes.length) {
+        const n = state.notes[recapIdx % state.notes.length];
+        document.getElementById('recap-subject').textContent = `${n.subject} · ${n.title}`;
+        document.getElementById('recap-text').textContent = n.oneLiner || n.summary;
+      } else {
+        document.getElementById('recap-subject').textContent = 'No notes yet';
+        document.getElementById('recap-text').textContent = 'Add a lecture note in Library to see a 1-line recap here.';
+      }
+      renderTimetable();
+    }
+
+    // ---------- AUTO-BITE SUMMARIZER ----------
+    function autoSummarize(text) {
+      const clean = (text || '').trim();
+      if (!clean) return { summary: '', oneLiner: '' };
+      const sentences = clean.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+      const top = sentences.slice(0, 3);
+      return {
+        summary: top.map(s => '• ' + s).join('\n'),
+        oneLiner: sentences[0].slice(0, 125)
+      };
+    }
+
+    // ---------- LIBRARY ----------
+    function renderLibrary() {
+      const sel = document.getElementById('lib-subject-filter');
+      const prev = sel.value || 'all';
+      sel.innerHTML = '<option value="all">All Subjects</option>' +
+        allSubjects().map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      const filter = sel.value;
+      const query = (document.getElementById('lib-search-input').value || '').trim().toLowerCase();
+
+      document.getElementById('tired-view-toggle').classList.toggle('hidden', currentLibTab !== 'notes');
+      document.getElementById('tired-view-toggle').textContent = tiredMode ? 'Mode: Tired 1-Line' : 'Mode: Full Summary';
+
+      const list = document.getElementById('lib-list');
+      let items = [];
+      if (currentLibTab === 'notes') items = state.notes;
+      if (currentLibTab === 'videos') items = state.videos;
+      if (currentLibTab === 'pdfs') items = state.pdfs;
+      if (filter !== 'all') items = items.filter(i => i.subject === filter);
+      if (query) {
+        items = items.filter(i =>
+          `${i.title} ${i.subject} ${i.summary || ''} ${i.oneLiner || ''} ${i.note || ''}`.toLowerCase().includes(query)
+        );
+      }
+
+      if (!items.length) {
+        list.innerHTML = `<div class="card p-6 text-center text-sm" style="color: var(--text-muted);">No matching ${currentLibTab}. Tap <strong>+ Add</strong> or clear your search.</div>`;
+        return;
+      }
+
+      if (currentLibTab === 'notes') {
+        list.innerHTML = items.map(n => `
+          <div class="card p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="pill">${escapeHtml(n.subject)}</span>
+                <h4 class="font-bold text-base mt-1.5">${escapeHtml(n.title)}</h4>
+              </div>
+              <div class="flex items-center gap-1">
+                <button class="text-xs px-2 py-1 rounded-lg" style="color: var(--accent);" data-editnote="${n.id}" title="Edit note">Edit</button>
+                <button class="text-xs px-2 py-1 rounded-lg" style="color: var(--text-muted);" data-del="notes:${n.id}:${escapeHtml(n.title)}">✕</button>
+              </div>
+            </div>
+            <p class="text-sm whitespace-pre-line leading-relaxed">${escapeHtml(tiredMode ? (n.oneLiner || n.summary) : n.summary)}</p>
+            <div class="flex items-center gap-2 pt-1">
+              <button class="btn-soft px-3 py-1.5 text-xs" data-speak-note="${n.id}">🔊 Listen</button>
+            </div>
+          </div>
+        `).join('');
+      } else if (currentLibTab === 'videos') {
+        list.innerHTML = items.map(v => {
+          const jumpUrl = buildVideoUrl(v.url, v.timestamp);
+          return `
+            <div class="card p-4 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="pill pill-warm">${escapeHtml(v.subject)}</span>
+                  <h4 class="font-bold text-base mt-1.5">${escapeHtml(v.title)}</h4>
+                </div>
+                <button class="text-xs px-2 py-1 rounded-lg" style="color: var(--text-muted);" data-del="videos:${v.id}:${escapeHtml(v.title)}">✕</button>
+              </div>
+              <p class="text-sm" style="color: var(--text-muted);">${escapeHtml(v.note || 'Saved lecture video')}</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                ${v.timestamp ? `<span class="pill">⏱ ${escapeHtml(v.timestamp)}</span>` : ''}
+                ${jumpUrl ? `<a href="${escapeHtml(jumpUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-3.5 py-1.5 text-xs inline-block">Jump to Video ↗</a>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        list.innerHTML = items.map(p => `
+          <div class="card p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="pill">${escapeHtml(p.subject)}</span>
+                <h4 class="font-bold text-base mt-1.5">📄 ${escapeHtml(p.title)}</h4>
+              </div>
+              <button class="text-xs px-2 py-1 rounded-lg" style="color: var(--text-muted);" data-del="pdfs:${p.id}:${escapeHtml(p.title)}">✕</button>
+            </div>
+            <p class="text-xs" style="color: var(--text-muted);">${escapeHtml(p.pages || 'Companion summary')}</p>
+            <p class="text-sm leading-relaxed">${escapeHtml(p.summary)}</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button class="btn-soft px-3 py-1.5 text-xs" data-speak-pdf="${p.id}">🔊 Listen Summary</button>
+              ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="btn-primary px-3.5 py-1.5 text-xs inline-block">Open PDF ↗</a>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      list.querySelectorAll('[data-editnote]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = state.notes.find(x => x.id === btn.dataset.editnote);
+          if (n) openAddModal('notes', n);
+        });
+      });
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [col, id, ...rest] = btn.dataset.del.split(':');
+          confirmRemove(rest.join(':'), () => {
+            state[col] = state[col].filter(x => x.id !== id);
+            saveState(); renderLibrary(); renderHome(); toast('Removed');
+          });
+        });
+      });
+      list.querySelectorAll('[data-speak-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = state.notes.find(x => x.id === btn.dataset.speakNote);
+          if (n) speakText(`${n.title}. ${tiredMode ? n.oneLiner : n.summary}`);
+        });
+      });
+      list.querySelectorAll('[data-speak-pdf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = state.pdfs.find(x => x.id === btn.dataset.speakPdf);
+          if (p) speakText(`${p.title}. ${p.summary}`);
+        });
+      });
+    }
+
+    // ---------- PRACTICE ----------
+    function populatePracticeSubjects() {
+      const sel = document.getElementById('prac-subject-filter');
+      const prev = sel.value || 'all';
+      sel.innerHTML = '<option value="all">All Subjects</option>' +
+        allSubjects().map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function getFilteredFlashcards() {
+      const subj = document.getElementById('prac-subject-filter').value || 'all';
+      return state.flashcards.filter(f => (subj === 'all' || f.subject === subj) && (!onlyDue || f.due));
+    }
+
+    function getFilteredMcqs() {
+      const subj = document.getElementById('prac-subject-filter').value || 'all';
+      return state.mcqs.filter(q => (subj === 'all' || q.subject === subj) && (!onlyDue || q.due));
+    }
+
+    function renderPractice() {
+      populatePracticeSubjects();
+      document.getElementById('panel-flashcards').classList.toggle('hidden', currentPracTab !== 'flashcards');
+      document.getElementById('panel-mcqs').classList.toggle('hidden', currentPracTab !== 'mcqs');
+      document.getElementById('prac-due-filter').textContent = onlyDue ? 'Queue: Weak Only' : 'Queue: All';
+
+      if (currentPracTab === 'flashcards') {
+        const cards = getFilteredFlashcards();
+        const cardEl = document.getElementById('fc-card');
+        cardEl.classList.remove('flipped');
+        if (!cards.length) {
+          document.getElementById('fc-progress').textContent = '0 cards';
+          document.getElementById('fc-subject-pill').textContent = 'Clear';
+          document.getElementById('fc-front').textContent = onlyDue ? '🎉 No weak cards left! Great job.' : 'No flashcards for this filter yet.';
+          document.getElementById('fc-back').textContent = 'Grab a sip of water or switch Queue to All.';
+          return;
+        }
+        fcIndex = fcIndex % cards.length;
+        const c = cards[fcIndex];
+        document.getElementById('fc-progress').textContent = `Card ${fcIndex + 1} of ${cards.length}${c.due ? ' · Review due' : ''}`;
+        document.getElementById('fc-subject-pill').textContent = c.subject;
+        document.getElementById('fc-front').textContent = c.front;
+        document.getElementById('fc-back').textContent = c.back;
+      } else {
+        const qs = getFilteredMcqs();
+        document.getElementById('mcq-score').textContent = mcqScore;
+        document.getElementById('mcq-attempted').textContent = mcqAttempted;
+        const fb = document.getElementById('mcq-feedback');
+        fb.classList.add('hidden');
+        if (!qs.length) {
+          document.getElementById('mcq-subject').textContent = 'Clear';
+          document.getElementById('mcq-question').textContent = onlyDue ? '🎉 No weak MCQs due! Switch Queue to All.' : 'No MCQs for this filter yet.';
+          document.getElementById('mcq-options').innerHTML = '';
+          document.getElementById('mcq-progress-bar').style.width = '100%';
+          return;
+        }
+        mcqIndex = mcqIndex % qs.length;
+        const q = qs[mcqIndex];
+        document.getElementById('mcq-progress-bar').style.width = `${((mcqIndex + 1) / qs.length) * 100}%`;
+        document.getElementById('mcq-subject').textContent = q.subject;
+        document.getElementById('mcq-question').textContent = q.question;
+        const optWrap = document.getElementById('mcq-options');
+        optWrap.innerHTML = q.options.map((opt, idx) => `
+          <button class="btn-soft w-full text-left px-4 py-3 text-sm" data-mcqopt="${idx}">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</button>
+        `).join('');
+        optWrap.querySelectorAll('[data-mcqopt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pick = Number(btn.dataset.mcqopt);
+            mcqAttempted++;
+            const ok = pick === q.answer;
+            if (ok) { mcqScore++; q.due = false; bumpStreak(); }
+            else { q.due = true; }
+            saveState();
+            optWrap.querySelectorAll('button').forEach((b, i) => {
+              b.disabled = true;
+              if (i === q.answer) { b.style.background = 'var(--accent-soft)'; b.style.borderColor = 'var(--accent)'; }
+              else if (i === pick) { b.style.background = 'var(--danger-soft)'; b.style.borderColor = 'var(--danger)'; }
+            });
+            fb.innerHTML = `<strong>${ok ? 'Nice! ' : 'Quick fix: '}</strong>${escapeHtml(q.explanation || 'Marked for smart review.')}`;
+            fb.classList.remove('hidden');
+            document.getElementById('mcq-score').textContent = mcqScore;
+            document.getElementById('mcq-attempted').textContent = mcqAttempted;
+          });
+        });
+      }
+    }
+
+    // ---------- WELLNESS ----------
+    function toggleBreathing() {
+      const btn = document.getElementById('breath-toggle-btn');
+      const ring = document.getElementById('breath-ring');
+      const phaseEl = document.getElementById('breath-phase');
+      const countEl = document.getElementById('breath-count');
+      if (breathRunning) {
+        clearInterval(breathTimer);
+        breathRunning = false;
+        ring.classList.remove('expand', 'contract');
+        phaseEl.textContent = 'Ready';
+        countEl.textContent = '4';
+        btn.textContent = 'Start Breathing';
+        return;
+      }
+      breathRunning = true;
+      btn.textContent = 'Stop Breathing';
+      const phases = ['Inhale', 'Hold', 'Exhale', 'Hold'];
+      let p = 0, sec = 4;
+      const tick = () => {
+        phaseEl.textContent = phases[p];
+        countEl.textContent = sec;
+        if (phases[p] === 'Inhale') { ring.classList.add('expand'); ring.classList.remove('contract'); }
+        if (phases[p] === 'Exhale') { ring.classList.add('contract'); ring.classList.remove('expand'); }
+        sec--;
+        if (sec < 1) { sec = 4; p = (p + 1) % 4; }
+      };
+      tick();
+      breathTimer = setInterval(tick, 1000);
+    }
+
+    function startNoise(type) {
+      stopNoise();
+      try {
+        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx = ctx;
+        const bufSize = ctx.sampleRate * 2;
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (type === 'brown') {
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          } else {
+            data[i] = white * 0.45;
+          }
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = type === 'rain' ? 1100 : 320;
+        const g = ctx.createGain();
+        g.gain.value = (document.getElementById('noise-vol').value / 100) * 0.35;
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        src.start();
+        noiseNode = src;
+        gainNode = g;
+        toast(type === 'rain' ? 'Playing soft rain' : 'Playing brown noise');
+      } catch (e) {
+        toast('Audio unavailable on this device.');
+      }
+    }
+
+    function stopNoise() {
+      if (noiseNode) { try { noiseNode.stop(); } catch (e) {} noiseNode = null; }
+    }
+
+    function renderStretches() {
+      const wrap = document.getElementById('stretch-list');
+      wrap.innerHTML = STRETCHES.map(s => `
+        <div class="card-soft p-3.5 flex items-start justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm">${escapeHtml(s.name)}</div>
+            <div class="text-xs mt-0.5" style="color: var(--text-muted);">${escapeHtml(s.desc)}</div>
+          </div>
+          <button class="btn-soft px-3 py-1.5 text-xs shrink-0" data-stretch="${s.secs}" data-stname="${escapeHtml(s.name)}">${s.secs}s</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('[data-stretch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          clearInterval(stretchTimer);
+          let left = Number(btn.dataset.stretch);
+          const pill = document.getElementById('stretch-timer-pill');
+          pill.textContent = `${btn.dataset.stname}: ${left}s`;
+          stretchTimer = setInterval(() => {
+            left--;
+            if (left <= 0) {
+              clearInterval(stretchTimer);
+              pill.textContent = 'Done ✓';
+              playChime();
+              toast('Nice reset!');
+            } else {
+              pill.textContent = `${btn.dataset.stname}: ${left}s`;
+            }
+          }, 1000);
+        });
+      });
+    }
+
+    function renderEnergyChart() {
+      const logs = state.energyLogs || [];
+      const wrap = document.getElementById('energy-chart');
+      const labels = ['', 'Tired', 'Steady', 'Fresh'];
+      wrap.innerHTML = `
+        <div class="grid grid-cols-4 gap-2 items-end h-24">
+          ${logs.map(l => `
+            <div class="flex flex-col items-center justify-end h-full gap-1">
+              <div class="w-full rounded-t-xl transition-all" style="height: ${(l.val / 3) * 70}%; background: ${l.val === 3 ? 'var(--accent)' : l.val === 2 ? 'var(--warm)' : 'var(--border)'};"></div>
+              <span class="text-[10px] font-semibold" style="color: var(--text-muted);">${escapeHtml(l.slot)}</span>
+              <span class="text-[9px]" style="color: var(--text-muted);">${labels[l.val]}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ---------- GAP SESSION RUNNER ----------
+    function startGapSession() {
+      const mins = Number(document.getElementById('gap-mins-slider').value);
+      sessSecondsLeft = Math.max(3, mins - 2) * 60;
+      sessSteps = [];
+      if (currentEnergy === 'tired' || currentEnergy === 'steady') {
+        sessSteps.push({ type: 'breathe', title: 'Quick Reset Breath', text: 'Inhale slowly for 4 seconds, exhale for 4 seconds. Relax your shoulders and lift your phone closer to eye level.' });
+      }
+      if (state.flashcards.length) {
+        const fc = state.flashcards[Math.floor(Math.random() * state.flashcards.length)];
+        sessSteps.push({ type: 'flashcard', title: fc.subject + ' · Recall', front: fc.front, back: fc.back });
+      }
+      if (currentEnergy !== 'tired' && state.mcqs.length) {
+        const q = state.mcqs[Math.floor(Math.random() * state.mcqs.length)];
+        sessSteps.push({ type: 'mcq', title: q.subject + ' · Quick Check', data: q });
+      }
+      if (state.notes.length) {
+        const n = state.notes[Math.floor(Math.random() * state.notes.length)];
+        sessSteps.push({ type: 'note', title: n.title, text: currentEnergy === 'tired' ? n.oneLiner : n.summary });
+      }
+      sessSteps.push({ type: 'eye', title: '20-20-20 Eye Break', text: 'Look at something at least 20 feet away for 20 seconds and blink slowly. You still have your 2-minute walk buffer before lecture!' });
+
+      sessIdx = 0;
+      document.getElementById('session-modal').classList.add('open');
+      clearInterval(sessTimerId);
+      sessTimerId = setInterval(() => {
+        sessSecondsLeft--;
+        const m = Math.max(0, Math.floor(sessSecondsLeft / 60));
+        const s = Math.max(0, sessSecondsLeft % 60);
+        document.getElementById('sess-timer').textContent = `${m}:${String(s).padStart(2, '0')} left`;
+        if (sessSecondsLeft <= 0) {
+          clearInterval(sessTimerId);
+          playChime();
+          toast('Buffer time! Head gently to your next lecture.');
+        }
+      }, 1000);
+      renderSessStep();
+    }
+
+    function renderSessStep() {
+      const step = sessSteps[sessIdx];
+      document.getElementById('sess-step-label').textContent = `Step ${sessIdx + 1}/${sessSteps.length}`;
+      document.getElementById('sess-progress-bar').style.width = `${((sessIdx + 1) / sessSteps.length) * 100}%`;
+      const body = document.getElementById('sess-body');
+      document.getElementById('sess-next-btn').textContent = sessIdx === sessSteps.length - 1 ? 'Finish ✓' : 'Next Step →';
+
+      if (step.type === 'flashcard') {
+        body.innerHTML = `
+          <h4 class="font-bold text-base">${escapeHtml(step.title)}</h4>
+          <div class="card-soft p-4 text-sm font-semibold">${escapeHtml(step.front)}</div>
+          <button id="sess-reveal-btn" class="btn-soft py-2 text-xs">Reveal Answer</button>
+          <div id="sess-ans" class="hidden card-soft p-4 text-sm" style="background: var(--accent-soft); color: var(--text);">${escapeHtml(step.back)}</div>
+        `;
+        document.getElementById('sess-reveal-btn').onclick = () => document.getElementById('sess-ans').classList.remove('hidden');
+      } else if (step.type === 'mcq') {
+        const q = step.data;
+        body.innerHTML = `
+          <h4 class="font-bold text-base">${escapeHtml(step.title)}</h4>
+          <p class="text-sm font-semibold">${escapeHtml(q.question)}</p>
+          <div class="space-y-2">${q.options.map((o, i) => `<button class="btn-soft w-full text-left px-3 py-2 text-xs" data-smcq="${i}">${escapeHtml(o)}</button>`).join('')}</div>
+          <p id="sess-mcq-fb" class="text-xs hidden" style="color: var(--accent);"></p>
+        `;
+        body.querySelectorAll('[data-smcq]').forEach(b => {
+          b.onclick = () => {
+            const pick = Number(b.dataset.smcq);
+            const fb = document.getElementById('sess-mcq-fb');
+            fb.classList.remove('hidden');
+            fb.textContent = pick === q.answer ? 'Correct! ' + (q.explanation || '') : 'Answer: ' + q.options[q.answer];
+            if (pick === q.answer) bumpStreak();
+          };
+        });
+      } else {
+        body.innerHTML = `
+          <h4 class="font-bold text-lg">${escapeHtml(step.title)}</h4>
+          <p class="text-sm whitespace-pre-line leading-relaxed" style="color: var(--text-muted);">${escapeHtml(step.text)}</p>
+        `;
+      }
+    }
+
+    // ---------- POCKET AUDIO MODE ----------
+    function openPocketMode() {
+      pocketItems = [
+        ...state.notes.map(n => ({ kind: `${n.subject} · 1-Line Note`, text: `${n.title}. ${n.oneLiner || n.summary}` })),
+        ...state.flashcards.map(f => ({ kind: `${f.subject} · Flashcard`, text: `Question: ${f.front}. Answer: ${f.back}` }))
+      ];
+      pocketIdx = 0;
+      pocketPlaying = false;
+      document.getElementById('pocket-overlay').classList.add('open');
+      renderPocket();
+    }
+
+    function renderPocket() {
+      if (!pocketItems.length) {
+        document.getElementById('pocket-kind').textContent = 'Empty';
+        document.getElementById('pocket-text').textContent = 'Add notes or flashcards first.';
+        return;
+      }
+      const it = pocketItems[pocketIdx % pocketItems.length];
+      document.getElementById('pocket-kind').textContent = it.kind;
+      document.getElementById('pocket-text').textContent = it.text;
+      document.getElementById('pocket-play-btn').textContent = pocketPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    function playPocketCurrent() {
+      if (!pocketItems.length) return;
+      pocketPlaying = true;
+      renderPocket();
+      const it = pocketItems[pocketIdx % pocketItems.length];
+      speakText(it.text, () => {
+        if (!pocketPlaying) return;
+        pocketIdx = (pocketIdx + 1) % pocketItems.length;
+        setTimeout(() => { if (pocketPlaying) playPocketCurrent(); }, 700);
+      });
+    }
+
+    // ---------- ADD / EDIT MODAL ----------
+    function openAddModal(kind, existing = null) {
+      const modal = document.getElementById('add-modal');
+      const title = document.getElementById('add-modal-title');
+      const form = document.getElementById('add-modal-form');
+      modal.classList.add('open');
+
+      if (kind === 'timetable') {
+        title.textContent = 'Add Lecture Slot';
+        form.innerHTML = `
+          <input id="m-tsubj" placeholder="Subject (e.g. Physics)" />
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[11px]" style="color: var(--text-muted);">Start</label><input id="m-tstart" type="time" value="11:00" /></div>
+            <div><label class="text-[11px]" style="color: var(--text-muted);">End</label><input id="m-tend" type="time" value="12:00" /></div>
+          </div>
+          <button id="m-save" class="btn-primary w-full py-2.5 text-sm">Save Slot</button>
+        `;
+        document.getElementById('m-save').onclick = () => {
+          const s = document.getElementById('m-tsubj').value.trim();
+          if (!s) return toast('Enter a subject name.');
+          state.timetable.push({
+            id: 't' + Date.now(),
+            subject: s,
+            start: document.getElementById('m-tstart').value || '11:00',
+            end: document.getElementById('m-tend').value || '12:00'
+          });
+          saveState(); modal.classList.remove('open'); renderTimetable(); toast('Slot saved!');
+        };
+      } else if (kind === 'notes') {
+        title.textContent = existing ? 'Edit Lecture Note' : 'Add Lecture Note';
+        form.innerHTML = `
+          <input id="m-subj" placeholder="Subject (e.g. Data Structures)" value="${escapeHtml(existing?.subject || '')}" />
+          <input id="m-title" placeholder="Topic Title" value="${escapeHtml(existing?.title || '')}" />
+          <textarea id="m-raw" rows="4" placeholder="Paste lecture notes or use Voice Capture below...">${escapeHtml(existing?.raw || '')}</textarea>
+          <div class="flex gap-2">
+            <button type="button" id="m-voice-btn" class="btn-soft px-3 py-2 text-xs">🎙️ Voice Note</button>
+            <button type="button" id="m-sum-btn" class="btn-soft px-3 py-2 text-xs">✨ Auto-Bite Summarize</button>
+          </div>
+          <input id="m-oneliner" placeholder="Tired-brain 1-line takeaway" value="${escapeHtml(existing?.oneLiner || '')}" />
+          <textarea id="m-summary" rows="3" placeholder="Bullet summary">${escapeHtml(existing?.summary || '')}</textarea>
+          <button id="m-save" class="btn-primary w-full py-2.5 text-sm">${existing ? 'Update Note' : 'Save Note'}</button>
+        `;
+        document.getElementById('m-sum-btn').onclick = () => {
+          const res = autoSummarize(document.getElementById('m-raw').value);
+          document.getElementById('m-summary').value = res.summary;
+          document.getElementById('m-oneliner').value = res.oneLiner;
+          toast('Summarized!');
+        };
+        document.getElementById('m-voice-btn').onclick = () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) return toast('Voice input not supported in this browser.');
+          const rec = new SR();
+          rec.lang = 'en-IN';
+          rec.onresult = (ev) => {
+            const txt = ev.results[0][0].transcript;
+            document.getElementById('m-raw').value += (document.getElementById('m-raw').value ? ' ' : '') + txt;
+            toast('Voice added!');
+          };
+          rec.start();
+          toast('Listening...');
+        };
+        document.getElementById('m-save').onclick = () => {
+          const subj = document.getElementById('m-subj').value.trim() || 'General';
+          const t = document.getElementById('m-title').value.trim();
+          const raw = document.getElementById('m-raw').value.trim();
+          if (!t) return toast('Add a topic title.');
+          const auto = autoSummarize(raw);
+          const payload = {
+            id: existing ? existing.id : 'n' + Date.now(),
+            subject: subj,
+            title: t,
+            raw,
+            summary: document.getElementById('m-summary').value.trim() || auto.summary || raw,
+            oneLiner: document.getElementById('m-oneliner').value.trim() || auto.oneLiner || t
+          };
+          if (existing) {
+            state.notes = state.notes.map(x => x.id === existing.id ? payload : x);
+          } else {
+            state.notes.unshift(payload);
+          }
+          saveState(); modal.classList.remove('open'); renderLibrary(); renderHome();
+          toast(existing ? 'Note updated!' : 'Note saved!');
+        };
+      } else if (kind === 'videos') {
+        title.textContent = 'Save Custom Video';
+        form.innerHTML = `
+          <input id="m-subj" placeholder="Subject" />
+          <input id="m-title" placeholder="Video Title" />
+          <input id="m-url" placeholder="https://youtube.com/..." />
+          <input id="m-ts" placeholder="Timestamp bookmark (e.g. 05:30)" />
+          <textarea id="m-note" rows="2" placeholder="Why this timestamp matters"></textarea>
+          <button id="m-save" class="btn-primary w-full py-2.5 text-sm">Save Video</button>
+        `;
+        document.getElementById('m-save').onclick = () => {
+          const t = document.getElementById('m-title').value.trim();
+          if (!t) return toast('Add a video title.');
+          state.videos.unshift({
+            id: 'v' + Date.now(),
+            subject: document.getElementById('m-subj').value.trim() || 'General',
+            title: t,
+            url: document.getElementById('m-url').value.trim(),
+            timestamp: document.getElementById('m-ts').value.trim(),
+            note: document.getElementById('m-note').value.trim()
+          });
+          saveState(); modal.classList.remove('open'); renderLibrary(); toast('Video saved!');
+        };
+      } else if (kind === 'pdfs') {
+        title.textContent = 'Add PDF Companion';
+        form.innerHTML = `
+          <input id="m-subj" placeholder="Subject" />
+          <label class="btn-soft px-3 py-2 text-xs inline-flex items-center gap-1 cursor-pointer w-fit">
+            📎 Pick local PDF name
+            <input type="file" id="m-pdf-file" accept=".pdf" class="hidden" />
+          </label>
+          <input id="m-title" placeholder="PDF Title (e.g. Unit 3 Notes.pdf)" />
+          <input id="m-url" placeholder="Optional link (Drive / web PDF URL)" />
+          <input id="m-pages" placeholder="Length (e.g. 6 pages)" />
+          <textarea id="m-summary" rows="3" placeholder="Key takeaway so you don't need to zoom raw PDFs"></textarea>
+          <button id="m-save" class="btn-primary w-full py-2.5 text-sm">Save PDF Companion</button>
+        `;
+        document.getElementById('m-pdf-file').onchange = (ev) => {
+          const f = ev.target.files[0];
+          if (f) {
+            document.getElementById('m-title').value = f.name;
+            toast('PDF name filled — add a short takeaway below!');
+          }
+        };
+        document.getElementById('m-save').onclick = () => {
+          const t = document.getElementById('m-title').value.trim();
+          if (!t) return toast('Add a PDF title.');
+          state.pdfs.unshift({
+            id: 'p' + Date.now(),
+            subject: document.getElementById('m-subj').value.trim() || 'General',
+            title: t,
+            url: document.getElementById('m-url').value.trim(),
+            pages: document.getElementById('m-pages').value.trim() || 'PDF',
+            summary: document.getElementById('m-summary').value.trim() || 'No summary yet.'
+          });
+          saveState(); modal.classList.remove('open'); renderLibrary(); toast('PDF companion saved!');
+        };
+      } else if (kind === 'flashcards') {
+        title.textContent = 'Add Flashcard';
+        form.innerHTML = `
+          <input id="m-subj" placeholder="Subject" />
+          <textarea id="m-front" rows="2" placeholder="Front (Question / Concept)"></textarea>
+          <textarea id="m-back" rows="3" placeholder="Back (Short crisp answer)"></textarea>
+          <button id="m-save" class="btn-primary w-full py-2.5 text-sm">Save Flashcard</button>
+        `;
+        document.getElementById('m-save').onclick = () => {
+          const f = document.getElementById('m-front').value.trim();
+          const b = document.getElementById('m-back').value.trim();
+          if (!f || !b) return toast('Fill both front and back.');
+          state.flashcards.unshift({
+            id: 'f' + Date.now(),
+            subject: document.getElementById('m-subj').value.trim() || 'General',
+            front: f, back: b, due: true
+          });
+          saveState(); modal.classList.remove('open'); renderPractice(); toast('Flashcard added!');
+        };
+      } else if (kind === 'mcqs') {
+        title.textContent = 'Add Quick MCQ';
+        form.innerHTML = `
+          <input id="m-subj" placeholder="Subject" />
+          <textarea id="m-q" rows="2" placeholder="Question"></textarea>
+          <input id="m-o0" placeholder="Option A" />
+          <input id="m-o1" placeholder="Option B" />
+          <input id="m-o2" placeholder="Option C" />
+          <input id="m-o3" placeholder="Option D" />
+          <select id="m-ans">
+            <option value="0">Correct: A</option>
+            <option value="1">Correct: B</option>
+            <option value="2">Correct: C</option>
+            <option value="3">Correct: D</option>
+          </select>
+          <input id="m-exp" placeholder="Short explanation" />
+          <button id="m-save" class="btn-primary w-full py-2.5 text-sm">Save MCQ</button>
+        `;
+        document.getElementById('m-save').onclick = () => {
+          const q = document.getElementById('m-q').value.trim();
+          const opts = [0,1,2,3].map(i => document.getElementById('m-o'+i).value.trim());
+          if (!q || opts.some(o => !o)) return toast('Fill the question and all 4 options.');
+          state.mcqs.unshift({
+            id: 'q' + Date.now(),
+            subject: document.getElementById('m-subj').value.trim() || 'General',
+            question: q, options: opts, answer: Number(document.getElementById('m-ans').value),
+            explanation: document.getElementById('m-exp').value.trim(), due: true
+          });
+          saveState(); modal.classList.remove('open'); renderPractice(); toast('MCQ added!');
+        };
+      }
+    }
+
+    // ---------- WIRE EVENTS ----------
+    document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => switchNav(btn.dataset.nav)));
+    document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => switchNav(btn.dataset.jump)));
+
+    document.getElementById('eye-break-dismiss').addEventListener('click', () => {
+      document.getElementById('eye-break-banner').classList.add('hidden');
+      eyeSecsLeft = 20 * 60;
+      toast('Eyes rested! Timer reset.');
+    });
+    document.getElementById('hdr-eye-timer').addEventListener('click', () => {
+      eyeSecsLeft = 20 * 60;
+      toast('20-20-20 eye-break timer reset');
+    });
+
+    document.getElementById('hdr-water-btn').addEventListener('click', () => {
+      state.water = Math.min(12, (state.water || 0) + 1);
+      saveState(); updateWaterUI();
+      toast('Hydration logged 💧');
+    });
+    document.getElementById('water-add-btn').addEventListener('click', () => {
+      state.water = Math.min(12, (state.water || 0) + 1);
+      saveState(); updateWaterUI();
+    });
+    document.getElementById('water-reset-btn').addEventListener('click', () => {
+      state.water = 0; saveState(); updateWaterUI();
+    });
+
+    document.getElementById('hdr-evening-btn').addEventListener('click', () => {
+      if (state.theme === 'paper') { state.theme = 'dark'; state.amber = Math.max(state.amber, 24); }
+      else { state.theme = 'paper'; state.amber = 6; }
+      saveState(); applyAppearance();
+      toast(state.theme === 'dark' ? 'Evening Eye-Safe Mode On' : 'Warm Paper Mode On');
+    });
+
+    document.querySelectorAll('#energy-picker [data-energy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentEnergy = btn.dataset.energy;
+        document.querySelectorAll('#energy-picker [data-energy]').forEach(b => b.classList.toggle('active', b === btn));
+        renderHome();
+      });
+    });
+    document.getElementById('gap-mins-slider').addEventListener('input', renderHome);
+    document.getElementById('start-session-btn').addEventListener('click', startGapSession);
+    document.getElementById('quick-audio-btn').addEventListener('click', openPocketMode);
+    document.getElementById('quick-add-note-btn').addEventListener('click', () => { switchNav('library'); openAddModal('notes'); });
+    document.getElementById('shuffle-recap-btn').addEventListener('click', () => { recapIdx++; renderHome(); });
+    document.getElementById('recap-speak-btn').addEventListener('click', () => {
+      if (state.notes.length) { const n = state.notes[recapIdx % state.notes.length]; speakText(`${n.title}. ${n.oneLiner}`); }
+    });
+    document.getElementById('recap-open-note-btn').addEventListener('click', () => { currentLibTab = 'notes'; switchNav('library'); });
+    document.getElementById('toggle-timetable-btn').addEventListener('click', () => openAddModal('timetable'));
+
+    // Library events
+    document.querySelectorAll('[data-libtab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLibTab = btn.dataset.libtab;
+        document.querySelectorAll('[data-libtab]').forEach(b => b.classList.toggle('active', b === btn));
+        renderLibrary();
+      });
+    });
+    document.getElementById('lib-subject-filter').addEventListener('change', renderLibrary);
+    document.getElementById('lib-search-input').addEventListener('input', renderLibrary);
+    document.getElementById('tired-view-toggle').addEventListener('click', () => { tiredMode = !tiredMode; renderLibrary(); });
+    document.getElementById('lib-add-btn').addEventListener('click', () => openAddModal(currentLibTab));
+
+    // Practice events
+    document.querySelectorAll('[data-practab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPracTab = btn.dataset.practab;
+        document.querySelectorAll('[data-practab]').forEach(b => b.classList.toggle('active', b === btn));
+        renderPractice();
+      });
+    });
+    document.getElementById('prac-subject-filter').addEventListener('change', () => { fcIndex = 0; mcqIndex = 0; renderPractice(); });
+    document.getElementById('prac-due-filter').addEventListener('click', () => { onlyDue = !onlyDue; fcIndex = 0; mcqIndex = 0; renderPractice(); });
+    document.getElementById('prac-add-btn').addEventListener('click', () => openAddModal(currentPracTab));
+    document.getElementById('fc-card').addEventListener('click', function() { this.classList.toggle('flipped'); });
+    document.getElementById('fc-shuffle-btn').addEventListener('click', () => {
+      state.flashcards.sort(() => Math.random() - 0.5);
+      fcIndex = 0; renderPractice(); toast('Deck shuffled');
+    });
+    document.getElementById('fc-again-btn').addEventListener('click', () => {
+      const cards = getFilteredFlashcards();
+      if (cards.length) { cards[fcIndex % cards.length].due = true; saveState(); fcIndex++; renderPractice(); toast('Queued for smart review'); }
+    });
+    document.getElementById('fc-gotit-btn').addEventListener('click', () => {
+      const cards = getFilteredFlashcards();
+      if (cards.length) { cards[fcIndex % cards.length].due = false; bumpStreak(); saveState(); fcIndex++; renderPractice(); }
+    });
+    document.getElementById('fc-speak-btn').addEventListener('click', () => {
+      const cards = getFilteredFlashcards();
+      if (cards.length) { const c = cards[fcIndex % cards.length]; speakText(`${c.front}. Answer: ${c.back}`); }
+    });
+    document.getElementById('fc-pocket-btn').addEventListener('click', openPocketMode);
+    document.getElementById('mcq-next-btn').addEventListener('click', () => { mcqIndex++; renderPractice(); });
+    document.getElementById('mcq-reset-score').addEventListener('click', () => { mcqScore = 0; mcqAttempted = 0; renderPractice(); toast('Score reset'); });
+    document.getElementById('mcq-speak-btn').addEventListener('click', () => {
+      const qs = getFilteredMcqs();
+      if (qs.length) speakText(qs[mcqIndex % qs.length].question);
+    });
+
+    // Keyboard shortcuts on Practice Flashcards
+    document.addEventListener('keydown', (e) => {
+      if (currentNav !== 'practice' || currentPracTab !== 'flashcards') return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); document.getElementById('fc-card').classList.toggle('flipped'); }
+      if (e.code === 'ArrowRight') document.getElementById('fc-gotit-btn').click();
+      if (e.code === 'ArrowLeft') document.getElementById('fc-again-btn').click();
+    });
+
+    // Wellness events
+    document.getElementById('breath-toggle-btn').addEventListener('click', toggleBreathing);
+    document.querySelectorAll('[data-noise]').forEach(btn => btn.addEventListener('click', () => startNoise(btn.dataset.noise)));
+    document.getElementById('noise-stop-btn').addEventListener('click', () => { stopNoise(); toast('Sound stopped'); });
+    document.getElementById('noise-vol').addEventListener('input', (e) => {
+      document.getElementById('noise-vol-label').textContent = e.target.value + '%';
+      if (gainNode) gainNode.gain.value = (e.target.value / 100) * 0.35;
+    });
+    document.querySelectorAll('[data-logenergy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const hr = new Date().getHours();
+        const slot = hr < 11 ? 'Morning' : hr < 14 ? 'Midday' : hr < 18 ? 'Afternoon' : 'Evening';
+        const row = state.energyLogs.find(x => x.slot === slot);
+        if (row) row.val = Number(btn.dataset.logenergy);
+        saveState(); renderEnergyChart(); toast(`Logged energy for ${slot}`);
+      });
+    });
+
+    // Settings events
+    document.getElementById('amber-slider').addEventListener('input', (e) => {
+      state.amber = Number(e.target.value); saveState(); applyAppearance();
+    });
+    document.getElementById('theme-paper-btn').addEventListener('click', () => { state.theme = 'paper'; saveState(); applyAppearance(); });
+    document.getElementById('theme-dark-btn').addEventListener('click', () => { state.theme = 'dark'; saveState(); applyAppearance(); });
+    document.querySelectorAll('[data-scale]').forEach(btn => {
+      btn.addEventListener('click', () => { state.scale = Number(btn.dataset.scale); saveState(); applyAppearance(); });
+    });
+    document.querySelectorAll('[data-lh]').forEach(btn => {
+      btn.addEventListener('click', () => { state.lineHeight = Number(btn.dataset.lh); saveState(); applyAppearance(); });
+    });
+    document.getElementById('nudge-toggle-btn').addEventListener('click', () => {
+      state.nudge = !state.nudge; saveState(); applyAppearance(); startEyeTimer();
+    });
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'gapflow-backup.json';
+      a.click();
+      toast('Backup exported!');
+    });
+    document.getElementById('import-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(reader.result) };
+          saveState(); applyAppearance(); updateWaterUI(); renderHome(); startEyeTimer(); toast('Backup imported!');
+        } catch (err) { toast('Invalid backup file.'); }
+      };
+      reader.readAsText(file);
+    });
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      confirmRemove('all custom changes', () => {
+        state = structuredClone(DEFAULT_STATE);
+        saveState(); applyAppearance(); updateWaterUI(); renderHome(); startEyeTimer(); toast('Sample data restored.');
+      });
+    });
+
+    // Confirm modal
+    document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+      pendingDelete = null;
+      document.getElementById('confirm-modal').classList.remove('open');
+    });
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.remove('open');
+      if (pendingDelete) { const fn = pendingDelete; pendingDelete = null; fn(); }
+    });
+
+    // Modals & Pocket Overlay events
+    document.getElementById('add-modal-close').addEventListener('click', () => document.getElementById('add-modal').classList.remove('open'));
+    document.getElementById('sess-close-btn').addEventListener('click', () => {
+      clearInterval(sessTimerId); stopSpeech();
+      document.getElementById('session-modal').classList.remove('open');
+    });
+    document.getElementById('sess-speak-btn').addEventListener('click', () => {
+      const s = sessSteps[sessIdx];
+      if (!s) return;
+      speakText(s.type === 'flashcard' ? `${s.front}. ${s.back}` : s.type === 'mcq' ? s.data.question : s.text);
+    });
+    document.getElementById('sess-next-btn').addEventListener('click', () => {
+      stopSpeech();
+      if (sessIdx >= sessSteps.length - 1) {
+        clearInterval(sessTimerId);
+        document.getElementById('session-modal').classList.remove('open');
+        bumpStreak();
+        if (state.nudge) playChime();
+        toast('Gap session complete! Great focus.');
+        renderHome();
+      } else {
+        sessIdx++; renderSessStep();
+      }
+    });
+
+    document.getElementById('pocket-close-btn').addEventListener('click', () => {
+      pocketPlaying = false; stopSpeech();
+      document.getElementById('pocket-overlay').classList.remove('open');
+    });
+    document.getElementById('pocket-play-btn').addEventListener('click', () => {
+      if (pocketPlaying) { pocketPlaying = false; stopSpeech(); renderPocket(); }
+      else playPocketCurrent();
+    });
+    document.getElementById('pocket-prev-btn').addEventListener('click', () => {
+      stopSpeech(); pocketIdx = (pocketIdx - 1 + pocketItems.length) % Math.max(1, pocketItems.length);
+      if (pocketPlaying) playPocketCurrent(); else renderPocket();
+    });
+    document.getElementById('pocket-next-btn').addEventListener('click', () => {
+      stopSpeech(); pocketIdx = (pocketIdx + 1) % Math.max(1, pocketItems.length);
+      if (pocketPlaying) playPocketCurrent(); else renderPocket();
+    });
+
+    // ---------- AUTH (LOCAL SALTED SHA-256) & GOOGLE DRIVE REST v3 ----------
+    function getDriveCfg() {
+      try { return JSON.parse(localStorage.getItem(DRIVE_CFG_KEY) || '{}'); }
+      catch (e) { return {}; }
+    }
+    function setDriveCfg(cfg) {
+      try { localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+    function setUsers(users) {
+      try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); } catch (e) {}
+    }
+
+    async function hashPassword(password, salt) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder();
+        const buf = await window.crypto.subtle.digest('SHA-256', enc.encode(salt + ':' + password));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Simple fallback if SubtleCrypto is unavailable
+      let h = 0, str = salt + ':' + password;
+      for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+      return 'fb_' + Math.abs(h).toString(16);
+    }
+
+    function randomSalt() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(12);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return Math.random().toString(36).slice(2, 14);
+    }
+
+    function updateAuthUI() {
+      const cfg = getDriveCfg();
+      const hdrIcon = document.getElementById('hdr-sync-icon');
+      const hdrLabel = document.getElementById('hdr-user-label');
+      const desc = document.getElementById('settings-account-desc');
+      const pill = document.getElementById('settings-sync-pill');
+      const last = document.getElementById('settings-last-sync');
+      const driveStatus = document.getElementById('drive-status-text');
+
+      const connected = Boolean(driveToken);
+      hdrIcon.textContent = connected ? '☁️' : '💾';
+      if (currentUser) {
+        hdrLabel.textContent = currentUser.name.split(' ')[0];
+        desc.textContent = `Signed in as ${currentUser.name} (${currentUser.email}). Summaries and saved items remain available offline.`;
+      } else {
+        hdrLabel.textContent = connected ? 'Synced' : 'Offline';
+        desc.textContent = 'Offline guest profile active. Sign in or connect Google Drive to sync across devices.';
+      }
+      pill.textContent = connected ? '☁️ Google Drive Connected' : '💾 Offline Local Cache';
+      last.textContent = cfg.lastSync ? new Date(cfg.lastSync).toLocaleString() : (connected ? 'Ready to sync' : 'Not connected');
+      driveStatus.textContent = connected ? 'Connected' : 'Not connected';
+      document.getElementById('drive-client-id').value = cfg.clientId || '';
+      document.getElementById('drive-autosync-chk').checked = Boolean(cfg.autoSync);
+    }
+
+    function switchAuthTab(tab) {
+      ['signin', 'signup', 'drive'].forEach(t => {
+        document.getElementById('auth-panel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('[data-authtab]').forEach(b => b.classList.toggle('active', b.dataset.authtab === tab));
+    }
+
+    function openAuthModal(defaultTab = 'signin') {
+      switchAuthTab(defaultTab);
+      updateAuthUI();
+      document.getElementById('auth-modal').classList.add('open');
+    }
+
+    function activateUser(user) {
+      currentUser = user;
+      try {
+        if (user) localStorage.setItem(AUTH_ACTIVE_KEY, JSON.stringify(user));
+        else localStorage.removeItem(AUTH_ACTIVE_KEY);
+      } catch (e) {}
+      STORAGE_KEY = user ? ('gapflow_user_' + user.id) : 'gapflow_hitesh_v2';
+      state = loadState();
+      applyAppearance();
+      updateWaterUI();
+      renderHome();
+      updateAuthUI();
+    }
+
+    function scheduleDriveAutoSync() {
+      const cfg = getDriveCfg();
+      if (!driveToken || !cfg.autoSync) return;
+      clearTimeout(driveAutoSyncTimer);
+      driveAutoSyncTimer = setTimeout(() => { pushToDrive(true); }, 1800);
+    }
+
+    function loadGisScript() {
+      return new Promise((resolve, reject) => {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) return resolve();
+        const s = document.createElement('script');
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Could not load Google Sign-In script. Check internet access.'));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function findDriveFileId() {
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+        headers: { Authorization: `Bearer ${driveToken}` }
+      });
+      if (!res.ok) throw new Error('Drive lookup failed (' + res.status + ')');
+      const data = await res.json();
+      return (data.files && data.files.length) ? data.files[0].id : null;
+    }
+
+    async function pushToDrive(silent = false) {
+      if (!driveToken) { if (!silent) toast('Connect Google Drive first.'); return; }
+      try {
+        if (!driveFileId) driveFileId = await findDriveFileId();
+        const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+        const boundary = 'gapflow_boundary_42';
+        const body = `--${boundary}
+Content-Type: application/json; charset=UTF-8
+
+${JSON.stringify(metadata)}
+--${boundary}
+Content-Type: application/json
+
+${JSON.stringify(state)}
+--${boundary}--`;
+        const url = driveFileId
+          ? `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const method = driveFileId ? 'PATCH' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { Authorization: `Bearer ${driveToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` },
+          body
+        });
+        if (!res.ok) throw new Error('Upload failed (' + res.status + ')');
+        const out = await res.json();
+        driveFileId = out.id || driveFileId;
+        const cfg = getDriveCfg();
+        cfg.lastSync = new Date().toISOString();
+        setDriveCfg(cfg);
+        updateAuthUI();
+        if (!silent) toast('Synced to Google Drive!');
+      } catch (err) {
+        if (!silent) toast(err.message || 'Drive sync failed. Local copy is safe.');
+      }
+    }
+
+    async function pullFromDrive() {
+      if (!driveToken) return toast('Connect Google Drive first.');
+      try {
+        driveFileId = await findDriveFileId();
+        if (!driveFileId) return toast('No GapFlow backup found on Drive yet. Push first!');
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`, {
+          headers: { Authorization: `Bearer ${driveToken}` }
+        });
+        if (!res.ok) throw new Error('Download failed (' + res.status + ')');
+        const remote = await res.json();
+        state = { ...structuredClone(DEFAULT_STATE), ...remote };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        const cfg = getDriveCfg();
+        cfg.lastSync = new Date().toISOString();
+        setDriveCfg(cfg);
+        applyAppearance(); updateWaterUI(); renderHome(); updateAuthUI();
+        toast('Pulled latest data from Drive!');
+      } catch (err) {
+        toast(err.message || 'Drive pull failed. Using offline cache.');
+      }
+    }
+
+    async function connectGoogleDrive() {
+      const cid = document.getElementById('drive-client-id').value.trim();
+      if (!cid) return toast('Paste your Google OAuth Client ID first.');
+      const cfg = getDriveCfg();
+      cfg.clientId = cid;
+      setDriveCfg(cfg);
+      try {
+        await loadGisScript();
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: async (resp) => {
+            if (resp.error) return toast('Google sign-in canceled or blocked.');
+            driveToken = resp.access_token;
+            toast('Google Drive connected!');
+            updateAuthUI();
+            driveFileId = await findDriveFileId().catch(() => null);
+          }
+        });
+        client.requestAccessToken();
+      } catch (err) {
+        toast(err.message || 'Google Sign-In requires a verified web origin (e.g. GitHub Pages).');
+      }
+    }
+
+    // Wire Auth & Drive Events
+    document.getElementById('hdr-auth-btn').addEventListener('click', () => openAuthModal(driveToken ? 'drive' : 'signin'));
+    document.getElementById('settings-auth-open-btn').addEventListener('click', () => openAuthModal('drive'));
+    document.getElementById('settings-sync-now-btn').addEventListener('click', () => {
+      if (driveToken) pushToDrive(false);
+      else openAuthModal('drive');
+    });
+    document.getElementById('settings-logout-btn').addEventListener('click', () => {
+      activateUser(null);
+      openAuthModal('signin');
+      toast('Switched to offline guest lock');
+    });
+    document.getElementById('auth-modal-close').addEventListener('click', () => document.getElementById('auth-modal').classList.remove('open'));
+    document.querySelectorAll('[data-authtab]').forEach(b => b.addEventListener('click', () => switchAuthTab(b.dataset.authtab)));
+    document.getElementById('auth-guest-btn').addEventListener('click', () => {
+      document.getElementById('auth-modal').classList.remove('open');
+      toast('Using local offline summaries');
+    });
+
+    document.getElementById('auth-signup-btn').addEventListener('click', async () => {
+      const name = document.getElementById('auth-up-name').value.trim();
+      const email = document.getElementById('auth-up-email').value.trim().toLowerCase();
+      const p1 = document.getElementById('auth-up-pass').value;
+      const p2 = document.getElementById('auth-up-pass2').value;
+      if (!name || !email) return toast('Enter your name and email/username.');
+      if (p1.length < 6) return toast('Password must be at least 6 characters.');
+      if (p1 !== p2) return toast('Passwords do not match.');
+      const users = getUsers();
+      if (users.some(u => u.email === email)) return toast('Account already exists. Sign in instead.');
+      const salt = randomSalt();
+      const hash = await hashPassword(p1, salt);
+      const user = { id: 'u' + Date.now(), name, email, salt, hash };
+      users.push(user);
+      setUsers(users);
+      activateUser({ id: user.id, name: user.name, email: user.email });
+      document.getElementById('auth-modal').classList.remove('open');
+      toast(`Account created! Welcome, ${name.split(' ')[0]}.`);
+    });
+
+    document.getElementById('auth-signin-btn').addEventListener('click', async () => {
+      const email = document.getElementById('auth-in-email').value.trim().toLowerCase();
+      const pass = document.getElementById('auth-in-pass').value;
+      const users = getUsers();
+      const found = users.find(u => u.email === email);
+      if (!found) return toast('Account not found on this device.');
+      const hash = await hashPassword(pass, found.salt);
+      if (hash !== found.hash) return toast('Incorrect password.');
+      activateUser({ id: found.id, name: found.name, email: found.email });
+      document.getElementById('auth-modal').classList.remove('open');
+      toast(`Welcome back, ${found.name.split(' ')[0]}!`);
+    });
+
+    document.getElementById('drive-save-cid-btn').addEventListener('click', () => {
+      const cfg = getDriveCfg();
+      cfg.clientId = document.getElementById('drive-client-id').value.trim();
+      setDriveCfg(cfg);
+      toast('Client ID saved locally.');
+    });
+    document.getElementById('drive-connect-btn').addEventListener('click', connectGoogleDrive);
+    document.getElementById('drive-push-btn').addEventListener('click', () => pushToDrive(false));
+    document.getElementById('drive-pull-btn').addEventListener('click', pullFromDrive);
+    document.getElementById('drive-autosync-chk').addEventListener('change', (e) => {
+      const cfg = getDriveCfg();
+      cfg.autoSync = e.target.checked;
+      setDriveCfg(cfg);
+      toast(e.target.checked ? 'Auto-sync enabled' : 'Auto-sync paused');
+    });
+    document.getElementById('drive-disconnect-btn').addEventListener('click', () => {
+      driveToken = null; driveFileId = null;
+      updateAuthUI();
+      toast('Disconnected from Drive. Offline copy kept.');
+    });
+
+    // Init
+    try {
+      const savedUser = JSON.parse(localStorage.getItem(AUTH_ACTIVE_KEY) || 'null');
+      if (savedUser && savedUser.id) {
+        currentUser = savedUser;
+        STORAGE_KEY = 'gapflow_user_' + savedUser.id;
+        state = loadState();
+      }
+    } catch (e) {}
+    applyAppearance();
+    updateWaterUI();
+    renderHome();
+    updateAuthUI();
+    startEyeTimer();
+  </script>
+</body>
+</html>
